@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="宝宝记录">
+<meta name="theme-color" content="#f6f7fb">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACMUlEQVR42u3Z4QnCMBSF0czndM7oIvG3UBGp2Nyb8/gmeBxakozb/SEdNqxAcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsEhwXHYnNMS4HgB8W7gwOLDwEEGH3B8L2NbH4MMPuA4K2NDH3DAAccvZOzmAw444IADDjjguEzGVj58OciAAw444IADDjjckMIBBxxeZeEovdvYkMvAApG9cMy/DxxwwEEGH3DA4bdCBhxwwOEoC4dLMDhiibg+hwMOOOCAAw444IADDjjggAMOOOCAAw44vK14W6FhSysDC0RqccyFBw4yan0MMvhowzGjBg4y2nzAAUcRjhk7cMABBxxwwAEHHHDk45jhAwcccMABBxxwwAEHHHDAAQcccMABBxwncazPEQ444IADDjjggAMOpxWnFTjggAMOOOCAAw44IADDjjggAMOOOCAAw44IADDjjg8CoLBxxwwAEHHHDAAYfTChxwwAEHHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxweJX1KgsHHHDAAQcccMABh9MKHHDAAQcccMABBxxwwAEHHHDAAQcccMABBxxwwAEHH10y4IADDjjggAMOOODo8pG4Zzjg6MIR5yN0yak4gnzkbjgYR4SP6PVm41jcR/pu43Es66NgsQ04ViNSs9IeHBdaad1hLQ7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwSHBITgEh+AQHIJDcAgOwaH6nrIvqtoAQUMqAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:,">
+<title>宝宝记录</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --text:#1c1c1e; --sub:#6b7280; --line:#e6e8ee;
+  --brand:#4a90e2; --brand-ink:#fff; --btn:#eef3fb; --danger:#e5484d;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000; --card:#1c1c1e; --text:#f5f5f7; --sub:#9ca3af; --line:#2c2c2e;
+    --brand:#5aa2f0; --brand-ink:#06121f; --btn:#2a2a2d; --danger:#ff6369;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;
+  padding:calc(8px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
+  -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
+}
+body.lock{overflow:hidden}
+input,textarea{-webkit-user-select:text;user-select:text;font-family:inherit}
+button{font-family:inherit;color:inherit}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.top-actions{display:flex;gap:6px}
+.link{background:none;border:0;padding:8px 10px;font-size:15px;color:var(--brand);border-radius:8px}
+.link:active{background:var(--btn)}
+
+main{padding:0 12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:600;color:var(--sub);display:flex;justify-content:space-between;align-items:baseline}
+.card h2 span{font-weight:400;font-size:13px}
+
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.type-btn{
+  background:var(--btn);border:0;border-radius:16px;padding:16px 6px 14px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-height:92px;justify-content:center;
+}
+.type-btn:active{transform:scale(.96);background:var(--line)}
+.t-emoji{font-size:32px;line-height:1}
+.t-name{font-size:16px;font-weight:600}
+
+.sum-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.sum-name{font-size:16px}
+.sum-count{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.gap{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.empty{color:var(--sub);font-size:14px;padding:10px 0;text-align:center}
+
+.day{margin-top:6px}
+.day+.day{margin-top:14px}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--sub);padding:4px 2px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.i-time{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;min-width:52px}
+.i-main{flex:1;min-width:0}
+.i-type{font-size:16px}
+.i-note{font-size:14px;color:var(--sub);word-break:break-word;white-space:pre-wrap}
+.i-del{background:none;border:0;color:var(--danger);font-size:14px;padding:8px 6px;border-radius:8px}
+.i-del:active{background:var(--btn)}
+
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:50}
+.mask.open{display:flex}
+.sheet{
+  width:100%;background:var(--card);border-radius:20px 20px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:18px;font-weight:700}
+.sheet-head small{font-size:14px;font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
+.sheet-desc{font-size:14px;color:var(--sub);margin:-4px 0 12px}
+textarea,input[type=text],.m-name{
+  width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);color:var(--text);
+}
+textarea{resize:none}
+.sheet-actions{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:600}
+.btn.ghost{background:var(--btn);color:var(--text)}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:active{opacity:.85}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+.m-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.m-row:first-child{border-top:0}
+.m-emoji{font-size:26px;background:var(--btn);border:0;border-radius:12px;width:48px;height:48px}
+.m-name{flex:1}
+.m-del{background:none;border:0;color:var(--danger);font-size:15px;padding:10px 6px}
+.sub-title{font-size:13px;color:var(--sub);margin:16px 0 8px}
+.emoji-pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.e-btn{font-size:24px;background:var(--btn);border:2px solid transparent;border-radius:12px;padding:8px 0}
+.e-btn.on{border-color:var(--brand)}
+.row-add{display:flex;gap:8px}
+.row-add .btn{flex:0 0 auto;padding:12px 18px}
+.hint{font-size:13px;color:var(--sub);margin-top:12px}
+
+#toast{
+  position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:rgba(28,28,30,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:86vw;text-align:center;
+}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>宝宝记录</h1>
+  <div class="top-actions">
+    <button class="link" id="btnManage">事件管理</button>
+    <button class="link" id="btnData">备份</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="types" id="typesGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2>今日汇总 <span id="todayLabel"></span></h2>
+    <div id="summary"></div>
+  </section>
+
+  <section class="card">
+    <h2>记录</h2>
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="mask" id="noteMask">
+  <div class="sheet">
+    <div class="sheet-head"><span id="noteTitle"></span><small id="noteClock"></small></div>
+    <textarea id="noteInput" rows="3" placeholder="备注（可不填）" maxlength="200"></textarea>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="noteCancel">取消</button>
+      <button class="btn primary" id="noteOk">确认记录</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="manageMask">
+  <div class="sheet">
+    <div class="sheet-head"><span>事件管理</span><button class="link" id="manageClose">完成</button></div>
+    <div id="manageList"></div>
+    <div class="sub-title">新增事件</div>
+    <div class="emoji-pick" id="emojiPick"></div>
+    <div class="row-add">
+      <input type="text" id="newTypeName" placeholder="事件名称，如 吐奶" maxlength="10">
+      <button class="btn primary" id="addTypeBtn">添加</button>
+    </div>
+    <div class="hint">删除事件不会删除已经记下的历史记录。</div>
+  </div>
+</div>
+
+<div class="mask" id="emojiMask">
+  <div class="sheet">
+    <div class="sheet-head"><span>选择图标</span><button class="link" id="emojiClose">取消</button></div>
+    <div class="emoji-pick" id="emojiChoose"></div>
+  </div>
+</div>
+
+<div class="mask" id="dataMask">
+  <div class="sheet">
+    <div class="sheet-head"><span>备份</span><button class="link" id="dataClose">完成</button></div>
+    <div class="sheet-desc">数据只保存在这台手机的浏览器里，不会上传。换手机、清浏览器数据都会丢失，建议定期导出备份。</div>
+    <div class="stack">
+      <button class="btn primary" id="expXlsx">导出 xlsx（Numbers / Excel 推荐）</button>
+      <button class="btn ghost" id="expCsv">导出 CSV（纯文本）</button>
+      <button class="btn ghost" id="expJson">导出 JSON 备份</button>
+      <button class="btn ghost" id="impJson">从 JSON 备份恢复</button>
+    </div>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+</div>
+
+<div class="mask" id="cfMask">
+  <div class="sheet">
+    <div class="sheet-head"><span id="cfTitle"></span></div>
+    <div class="sheet-desc" id="cfDesc"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="cfCancel">取消</button>
+      <button class="btn danger" id="cfOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var K_EVENTS = 'baby_log_events_v1';
+  var K_TYPES = 'baby_log_types_v1';
+  var DEFAULT_TYPES = [
+    { id: 'feed', name: '吃奶', emoji: '🍼' },
+    { id: 'poop', name: '排便', emoji: '💩' },
+    { id: 'med', name: '吃药', emoji: '💊' }
+  ];
+  var EMOJIS = ['🍼', '💩', '💊', '🤮', '😴', '🌡️', '🧷', '🛁', '🚼', '💧', '🍎', '📝'];
+
+  var events = [];
+  var types = [];
+  var pendingTypeId = null;
+  var emojiTarget = null;
+  var newEmoji = '📝';
+  var clockTimer = null;
+  var toastTimer = null;
+  var confirmResolve = null;
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+    });
+  }
+  function uid() {
+    if (window.crypto && crypto.randomUUID) { return crypto.randomUUID(); }
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* ---------- 存储 ---------- */
+  function load() {
+    try { types = JSON.parse(localStorage.getItem(K_TYPES) || 'null'); } catch (e) { types = null; }
+    if (!Array.isArray(types) || !types.length) { types = DEFAULT_TYPES.map(function (t) { return { id: t.id, name: t.name, emoji: t.emoji }; }); }
+    try { events = JSON.parse(localStorage.getItem(K_EVENTS) || '[]'); } catch (e) { events = []; }
+    if (!Array.isArray(events)) { events = []; }
+    events = events.filter(function (e) { return e && typeof e.ts === 'number'; })
+                   .sort(function (a, b) { return a.ts - b.ts; });
+  }
+  function save() {
+    try {
+      localStorage.setItem(K_EVENTS, JSON.stringify(events));
+      localStorage.setItem(K_TYPES, JSON.stringify(types));
+      return true;
+    } catch (e) {
+      toast('保存失败：浏览器存储不可用');
+      return false;
+    }
+  }
+
+  /* ---------- 时间格式 ---------- */
+  function fmtTime(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function fmtDateTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dayLabel(key) {
+    var parts = key.split('-');
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var diff = Math.round((today - d.getTime()) / 86400000);
+    var wk = '日一二三四五六'.charAt(d.getDay());
+    if (diff === 0) { return '今天 · ' + (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wk; }
+    if (diff === 1) { return '昨天 · ' + (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wk; }
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + wk + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : '');
+  }
+  function fmtGap(ms) {
+    if (ms < 0) { ms = 0; }
+    var m = Math.floor(ms / 60000);
+    if (m < 1) { return '不到 1 分钟'; }
+    var h = Math.floor(m / 60), mm = m % 60;
+    if (h >= 24) { return Math.floor(h / 24) + ' 天 ' + (h % 24) + ' 小时'; }
+    if (h > 0) { return h + ' 小时 ' + mm + ' 分'; }
+    return mm + ' 分钟';
+  }
+
+  /* ---------- 渲染 ---------- */
+  function typeOf(e) {
+    for (var i = 0; i < types.length; i++) { if (types[i].id === e.typeId) { return types[i]; } }
+    return { id: e.typeId, name: e.typeName || '已删除事件', emoji: e.typeEmoji || '📝' };
+  }
+  function renderTypes() {
+    $('typesGrid').innerHTML = types.map(function (t) {
+      return '<button class="type-btn" data-id="' + esc(t.id) + '">' +
+        '<span class="t-emoji">' + esc(t.emoji) + '</span>' +
+        '<span class="t-name">' + esc(t.name) + '</span></button>';
+    }).join('');
+  }
+  function renderSummary() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    $('todayLabel').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日';
+
+    var counts = {};
+    events.forEach(function (e) {
+      if (e.ts >= start && e.ts < end) { counts[e.typeId] = (counts[e.typeId] || 0) + 1; }
+    });
+
+    var rows = types.filter(function (t) { return counts[t.id]; }).map(function (t) {
+      return '<div class="sum-row"><span class="sum-name">' + esc(t.emoji) + ' ' + esc(t.name) +
+        '</span><span class="sum-count">' + counts[t.id] + ' 次</span></div>';
+    }).join('');
+
+    var html = rows || '<div class="empty">今天还没有记录</div>';
+
+    var last = null;
+    for (var i = events.length - 1; i >= 0; i--) {
+      if (events[i].typeId === 'feed') { last = events[i]; break; }
+    }
+    if (last) {
+      html += '<div class="gap">距上次吃奶 ' + fmtGap(Date.now() - last.ts) + '（' + fmtTime(last.ts) + '）</div>';
+    }
+    $('summary').innerHTML = html;
+  }
+  function renderList() {
+    if (!events.length) {
+      $('list').innerHTML = '<div class="empty">点上面的按钮记第一条</div>';
+      return;
+    }
+    var groups = {};
+    var keys = [];
+    events.forEach(function (e) {
+      var k = dayKey(e.ts);
+      if (!groups[k]) { groups[k] = []; keys.push(k); }
+      groups[k].push(e);
+    });
+    keys.sort().reverse();
+    $('list').innerHTML = keys.map(function (k) {
+      var items = groups[k].slice().sort(function (a, b) { return b.ts - a.ts; });
+      return '<div class="day"><div class="day-head"><span>' + dayLabel(k) + '</span><span>' + items.length + ' 条</span></div>' +
+        items.map(function (e) {
+          var t = typeOf(e);
+          return '<div class="item">' +
+            '<div class="i-time">' + fmtTime(e.ts) + '</div>' +
+            '<div class="i-main"><div class="i-type">' + esc(t.emoji) + ' ' + esc(t.name) + '</div>' +
+            (e.note ? '<div class="i-note">' + esc(e.note) + '</div>' : '') + '</div>' +
+            '<button class="i-del" data-del="' + esc(e.id) + '">删除</button></div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+  function render() {
+    renderTypes();
+    renderSummary();
+    renderList();
+  }
+
+  /* ---------- 弹层 ---------- */
+  function openMask(el) { el.classList.add('open'); document.body.classList.add('lock'); }
+  function closeMask(el) {
+    el.classList.remove('open');
+    if (!document.querySelector('.mask.open')) { document.body.classList.remove('lock'); }
+  }
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+  function confirmSheet(title, desc, okText) {
+    $('cfTitle').textContent = title;
+    $('cfDesc').textContent = desc || '';
+    $('cfOk').textContent = okText || '确定';
+    openMask($('cfMask'));
+    return new Promise(function (resolve) { confirmResolve = resolve; });
+  }
+  function closeConfirm(v) {
+    closeMask($('cfMask'));
+    if (confirmResolve) { var r = confirmResolve; confirmResolve = null; r(v); }
+  }
+
+  /* ---------- 记一条 ---------- */
+  function openNote(typeId) {
+    var t = null;
+    for (var i = 0; i < types.length; i++) { if (types[i].id === typeId) { t = types[i]; break; } }
+    if (!t) { return; }
+    pendingTypeId = typeId;
+    $('noteTitle').textContent = t.emoji + ' ' + t.name;
+    $('noteInput').value = '';
+    var tick = function () { $('noteClock').textContent = '记录时间 ' + fmtTime(Date.now()); };
+    tick();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(tick, 1000);
+    openMask($('noteMask'));
+    $('noteInput').focus();
+  }
+  function closeNote() {
+    clearInterval(clockTimer);
+    pendingTypeId = null;
+    closeMask($('noteMask'));
+  }
+  function addEvent(typeId, note) {
+    var t = null;
+    for (var i = 0; i < types.length; i++) { if (types[i].id === typeId) { t = types[i]; break; } }
+    if (!t) { return; }
+    events.push({ id: uid(), typeId: t.id, typeName: t.name, typeEmoji: t.emoji, ts: Date.now(), note: note || '' });
+    events.sort(function (a, b) { return a.ts - b.ts; });
+    if (save()) { render(); toast('已记录 ' + t.name + ' ' + fmtTime(Date.now())); }
+  }
+  function deleteEvent(id) {
+    var e = null;
+    for (var i = 0; i < events.length; i++) { if (events[i].id === id) { e = events[i]; break; } }
+    if (!e) { return; }
+    var t = typeOf(e);
+    confirmSheet('删除这条记录？', fmtDateTime(e.ts) + ' · ' + t.name + (e.note ? ' · ' + e.note : ''), '删除').then(function (ok) {
+      if (!ok) { return; }
+      events = events.filter(function (x) { return x.id !== id; });
+      save();
+      render();
+    });
+  }
+
+  /* ---------- 事件类型管理 ---------- */
+  function renderManage() {
+    $('manageList').innerHTML = types.map(function (t) {
+      return '<div class="m-row">' +
+        '<button class="m-emoji" data-act="emoji" data-id="' + esc(t.id) + '">' + esc(t.emoji) + '</button>' +
+        '<input class="m-name" type="text" data-id="' + esc(t.id) + '" maxlength="10" value="' + esc(t.name) + '">' +
+        '<button class="m-del" data-act="del" data-id="' + esc(t.id) + '">删除</button></div>';
+    }).join('');
+    $('emojiPick').innerHTML = EMOJIS.map(function (em) {
+      return '<button class="e-btn' + (em === newEmoji ? ' on' : '') + '" data-em="' + em + '">' + em + '</button>';
+    }).join('');
+  }
+  function renderEmojiChoose() {
+    $('emojiChoose').innerHTML = EMOJIS.map(function (em) {
+      return '<button class="e-btn" data-em="' + em + '">' + em + '</button>';
+    }).join('');
+  }
+  function findType(id) {
+    for (var i = 0; i < types.length; i++) { if (types[i].id === id) { return types[i]; } }
+    return null;
+  }
+  function addType() {
+    var name = $('newTypeName').value.trim();
+    if (!name) { toast('先填事件名称'); return; }
+    var dup = types.some(function (t) { return t.name === name; });
+    if (dup) { toast('已有同名事件'); return; }
+    types.push({ id: uid(), name: name, emoji: newEmoji });
+    $('newTypeName').value = '';
+    save();
+    renderManage();
+    render();
+    toast('已添加「' + name + '」');
+  }
+  function deleteType(id) {
+    var t = findType(id);
+    if (!t) { return; }
+    var used = events.filter(function (e) { return e.typeId === id; }).length;
+    confirmSheet('删除事件「' + t.name + '」？',
+      used ? ('已有 ' + used + ' 条历史记录会保留在列表里。') : '该事件还没有任何记录。', '删除').then(function (ok) {
+      if (!ok) { return; }
+      types = types.filter(function (x) { return x.id !== id; });
+      save();
+      renderManage();
+      render();
+    });
+  }
+
+  /* ---------- 备份 ---------- */
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV() {
+    var rows = [['日期时间', '事件', '备注']];
+    events.forEach(function (e) {
+      rows.push([fmtDateTime(e.ts), typeOf(e).name, e.note || '']);
+    });
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function toJSON() {
+    return JSON.stringify({ app: 'baby-log', version: 1, exportedAt: new Date().toISOString(), types: types, events: events }, null, 2);
+  }
+  /* ---------- xlsx 生成（store 方式 ZIP + OOXML，无第三方库） ---------- */
+  var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  var NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  var NS_PKG_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  var NS_CT = 'http://schemas.openxmlformats.org/package/2006/content-types';
+
+  var CRC_TABLE = (function () {
+    var t = [], n, k, c;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (k = 0; k < 8; k++) { c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); }
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF, i;
+    for (i = 0; i < u8.length; i++) { c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files, mime) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var size = f.data.length;
+      var crc = crc32(f.data);
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true);
+      dv.setUint16(10, 0, true);
+      dv.setUint16(12, 0x5821, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, size, true);
+      dv.setUint32(22, size, true);
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, f.data);
+
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5821, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+      offset += lh.length + size;
+    });
+    var centralSize = 0;
+    central.forEach(function (c) { centralSize += c.length; });
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob(parts.concat(central, [eocd]), { type: mime });
+  }
+
+  function toXLSXBlob() {
+    var enc = new TextEncoder();
+    var ss = [], ssIndex = {}, refCount = 0;
+    function si(text) {
+      var s = String(text == null ? '' : text);
+      if (ssIndex[s] === undefined) { ssIndex[s] = ss.length; ss.push(s); }
+      refCount++;
+      return ssIndex[s];
+    }
+    function xmlText(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&apos;';
+      });
+    }
+    function head() { return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'; }
+    function sheetXml(colsXml, rows) {
+      return head() +
+        '<worksheet xmlns="' + NS_MAIN + '">' +
+        '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        colsXml + '<sheetData>' + rows + '</sheetData></worksheet>';
+    }
+    var epoch = Date.UTC(1899, 11, 30);
+    function dateSerial(y, m, d) { return Math.round((Date.UTC(y, m, d) - epoch) / 86400000); }
+
+    /* 工作表1：明细 */
+    var rowsXml = '<row r="1">' +
+      '<c r="A1" s="1" t="s"><v>' + si('日期') + '</v></c>' +
+      '<c r="B1" s="1" t="s"><v>' + si('时间') + '</v></c>' +
+      '<c r="C1" s="1" t="s"><v>' + si('事件') + '</v></c>' +
+      '<c r="D1" s="1" t="s"><v>' + si('备注') + '</v></c></row>';
+    var r1 = 1;
+    events.forEach(function (e) {
+      r1++;
+      var d = new Date(e.ts);
+      var t = typeOf(e);
+      var timeFrac = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
+      rowsXml += '<row r="' + r1 + '">' +
+        '<c r="A' + r1 + '" s="2"><v>' + dateSerial(d.getFullYear(), d.getMonth(), d.getDate()) + '</v></c>' +
+        '<c r="B' + r1 + '" s="3"><v>' + timeFrac + '</v></c>' +
+        '<c r="C' + r1 + '" t="s"><v>' + si(t.name) + '</v></c>' +
+        (e.note ? '<c r="D' + r1 + '" t="s"><v>' + si(e.note) + '</v></c>' : '') +
+        '</row>';
+    });
+
+    /* 工作表2：每日汇总（日期 × 事件 计数） */
+    var daily = {}, dailyKeys = [];
+    events.forEach(function (e) {
+      var dk = dayKey(e.ts), name = typeOf(e).name, k = dk + '|' + name;
+      if (!daily[k]) { daily[k] = { date: dk, name: name, count: 0 }; dailyKeys.push(k); }
+      daily[k].count++;
+    });
+    dailyKeys.sort();
+    var sumRows = '<row r="1">' +
+      '<c r="A1" s="1" t="s"><v>' + si('日期') + '</v></c>' +
+      '<c r="B1" s="1" t="s"><v>' + si('事件') + '</v></c>' +
+      '<c r="C1" s="1" t="s"><v>' + si('次数') + '</v></c></row>';
+    var r2 = 1;
+    dailyKeys.forEach(function (k) {
+      r2++;
+      var item = daily[k], p = item.date.split('-');
+      sumRows += '<row r="' + r2 + '">' +
+        '<c r="A' + r2 + '" s="2"><v>' + dateSerial(Number(p[0]), Number(p[1]) - 1, Number(p[2])) + '</v></c>' +
+        '<c r="B' + r2 + '" t="s"><v>' + si(item.name) + '</v></c>' +
+        '<c r="C' + r2 + '"><v>' + item.count + '</v></c></row>';
+    });
+
+    var ssXml = head() + '<sst xmlns="' + NS_MAIN + '" count="' + refCount + '" uniqueCount="' + ss.length + '">' +
+      ss.map(function (s) { return '<si><t xml:space="preserve">' + xmlText(s) + '</t></si>'; }).join('') + '</sst>';
+
+    var stylesXml = head() +
+      '<styleSheet xmlns="' + NS_MAIN + '">' +
+      '<numFmts count="2">' +
+      '<numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/>' +
+      '<numFmt numFmtId="165" formatCode="hh\\:mm"/>' +
+      '</numFmts>' +
+      '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="4">' +
+      '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+      '</cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+      '</styleSheet>';
+
+    var wbXml = head() + '<workbook xmlns="' + NS_MAIN + '" xmlns:r="' + NS_REL + '">' +
+      '<sheets><sheet name="记录" sheetId="1" r:id="rId1"/><sheet name="每日汇总" sheetId="2" r:id="rId2"/></sheets></workbook>';
+
+    var wbRels = head() + '<Relationships xmlns="' + NS_PKG_REL + '">' +
+      '<Relationship Id="rId1" Type="' + NS_REL + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="' + NS_REL + '/worksheet" Target="worksheets/sheet2.xml"/>' +
+      '<Relationship Id="rId3" Type="' + NS_REL + '/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rId4" Type="' + NS_REL + '/sharedStrings" Target="sharedStrings.xml"/>' +
+      '</Relationships>';
+
+    var rootRels = head() + '<Relationships xmlns="' + NS_PKG_REL + '">' +
+      '<Relationship Id="rId1" Type="' + NS_REL + '/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+
+    var ct = head() + '<Types xmlns="' + NS_CT + '">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>' +
+      '</Types>';
+
+    var cols1 = '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="10" customWidth="1"/>' +
+      '<col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="34" customWidth="1"/></cols>';
+    var cols2 = '<cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="12" customWidth="1"/>' +
+      '<col min="3" max="3" width="8" customWidth="1"/></cols>';
+
+    return zipStore([
+      { name: '[Content_Types].xml', data: enc.encode(ct) },
+      { name: '_rels/.rels', data: enc.encode(rootRels) },
+      { name: 'xl/workbook.xml', data: enc.encode(wbXml) },
+      { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+      { name: 'xl/styles.xml', data: enc.encode(stylesXml) },
+      { name: 'xl/sharedStrings.xml', data: enc.encode(ssXml) },
+      { name: 'xl/worksheets/sheet1.xml', data: enc.encode(sheetXml(cols1, rowsXml)) },
+      { name: 'xl/worksheets/sheet2.xml', data: enc.encode(sheetXml(cols2, sumRows)) }
+    ], XLSX_MIME);
+  }
+
+  function stamp() {
+    var d = new Date();
+    return '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+  }
+  function shareFile(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var file = null;
+    try { file = new File([blob], filename, { type: mime }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: filename }).catch(function (err) {
+        if (!err || err.name !== 'AbortError') { downloadBlob(filename, blob); }
+      });
+      return;
+    }
+    downloadBlob(filename, blob);
+  }
+  function downloadBlob(filename, blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function importJSON(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { toast('不是有效的备份文件'); return; }
+    if (!data || !Array.isArray(data.events)) { toast('备份文件里没有记录'); return; }
+    var newEvents = data.events.filter(function (e) { return e && typeof e.ts === 'number'; });
+    var newTypes = Array.isArray(data.types) && data.types.length ? data.types : DEFAULT_TYPES;
+    confirmSheet('恢复备份会覆盖现有数据',
+      '现有 ' + events.length + ' 条记录 → 备份里 ' + newEvents.length + ' 条', '覆盖恢复').then(function (ok) {
+      if (!ok) { return; }
+      events = newEvents.sort(function (a, b) { return a.ts - b.ts; });
+      types = newTypes;
+      save();
+      render();
+      closeMask($('dataMask'));
+      toast('已恢复 ' + events.length + ' 条记录');
+    });
+  }
+
+  /* ---------- 绑定 ---------- */
+  $('typesGrid').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.type-btn');
+    if (b) { openNote(b.getAttribute('data-id')); }
+  });
+  $('noteOk').addEventListener('click', function () {
+    var id = pendingTypeId, note = $('noteInput').value.trim();
+    closeNote();
+    if (id) { addEvent(id, note); }
+  });
+  $('noteCancel').addEventListener('click', closeNote);
+  $('noteMask').addEventListener('click', function (ev) { if (ev.target === this) { closeNote(); } });
+
+  $('list').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-del]');
+    if (b) { deleteEvent(b.getAttribute('data-del')); }
+  });
+
+  $('btnManage').addEventListener('click', function () { renderManage(); openMask($('manageMask')); });
+  $('manageClose').addEventListener('click', function () { closeMask($('manageMask')); });
+  $('manageMask').addEventListener('click', function (ev) { if (ev.target === this) { closeMask($('manageMask')); } });
+  $('manageList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b) { return; }
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-act') === 'emoji') { emojiTarget = id; renderEmojiChoose(); openMask($('emojiMask')); }
+    else if (b.getAttribute('data-act') === 'del') { deleteType(id); }
+  });
+  $('manageList').addEventListener('change', function (ev) {
+    var input = ev.target.closest('.m-name');
+    if (!input) { return; }
+    var t = findType(input.getAttribute('data-id'));
+    var name = input.value.trim();
+    if (!t) { return; }
+    if (!name) { input.value = t.name; toast('名称不能为空'); return; }
+    if (name === t.name) { return; }
+    if (types.some(function (x) { return x.name === name; })) { input.value = t.name; toast('已有同名事件'); return; }
+    t.name = name;
+    save();
+    render();
+  });
+  $('emojiPick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-em]');
+    if (!b) { return; }
+    newEmoji = b.getAttribute('data-em');
+    renderManage();
+  });
+  $('addTypeBtn').addEventListener('click', addType);
+  $('newTypeName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { addType(); } });
+  $('emojiChoose').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-em]');
+    if (!b) { return; }
+    var em = b.getAttribute('data-em');
+    var t = emojiTarget ? findType(emojiTarget) : null;
+    if (t) { t.emoji = em; save(); renderManage(); render(); }
+    else { newEmoji = em; renderManage(); }
+    emojiTarget = null;
+    closeMask($('emojiMask'));
+  });
+  $('emojiClose').addEventListener('click', function () { emojiTarget = null; closeMask($('emojiMask')); });
+
+  $('btnData').addEventListener('click', function () { openMask($('dataMask')); });
+  $('dataClose').addEventListener('click', function () { closeMask($('dataMask')); });
+  $('dataMask').addEventListener('click', function (ev) { if (ev.target === this) { closeMask($('dataMask')); } });
+  $('expXlsx').addEventListener('click', function () { shareFile('baby-log-' + stamp() + '.xlsx', toXLSXBlob(), XLSX_MIME); });
+  $('expCsv').addEventListener('click', function () { shareFile('baby-log-' + stamp() + '.csv', toCSV(), 'text/csv;charset=utf-8'); });
+  $('expJson').addEventListener('click', function () { shareFile('baby-log-' + stamp() + '.json', toJSON(), 'application/json'); });
+  $('impJson').addEventListener('click', function () { $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) { return; }
+    var reader = new FileReader();
+    reader.onload = function () { importJSON(String(reader.result || '')); };
+    reader.onerror = function () { toast('读取文件失败'); };
+    reader.readAsText(f);
+    this.value = '';
+  });
+
+  $('cfOk').addEventListener('click', function () { closeConfirm(true); });
+  $('cfCancel').addEventListener('click', function () { closeConfirm(false); });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') { return; }
+    var open = document.querySelector('.mask.open');
+    if (!open) { return; }
+    if (open.id === 'cfMask') { closeConfirm(false); }
+    else if (open.id === 'noteMask') { closeNote(); }
+    else if (open.id === 'emojiMask') { emojiTarget = null; closeMask(open); }
+    else { closeMask(open); }
+  });
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderSummary(); } });
+  setInterval(renderSummary, 30000);
+
+  window.BabyLog = { toCSV: toCSV, toJSON: toJSON, toXLSXBlob: toXLSXBlob, state: function () { return { types: types, events: events }; } };
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
